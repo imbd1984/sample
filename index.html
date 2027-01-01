@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>봄이네 허브</title>
+<style>
+  :root{ --bg:#fff6ec; --card:#fff; --ink:#3d3229; --sub:#9b8b79; --line:#f0e4d4;
+    --accent:#f2a65a; --accent2:#ef8a3c; --good:#7cc47f; --shadow:0 6px 20px rgba(160,120,70,.12); }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; padding-bottom:40px}
+  header{position:sticky; top:0; z-index:10; background:linear-gradient(135deg,#ffd9a8,#f7b36a);
+    padding:calc(18px + env(safe-area-inset-top)) 18px 14px; box-shadow:0 2px 12px rgba(200,140,60,.25)}
+  header h1{margin:0; font-size:22px; font-weight:800; color:#6a4a22}
+  header p{margin:3px 0 0; font-size:13px; color:#8a6534; font-weight:600}
+  .tabs{display:flex; gap:6px; padding:14px 12px 0; position:sticky; top:0; background:var(--bg)}
+  .tab{flex:1; text-align:center; padding:11px 0; border-radius:14px 14px 0 0; font-weight:700;
+    font-size:14.5px; color:var(--sub); background:transparent; border:none; cursor:pointer}
+  .tab.on{color:var(--accent2); background:var(--card); box-shadow:var(--shadow)}
+  main{padding:14px}
+  .panel{display:none} .panel.on{display:block}
+  .card{background:var(--card); border-radius:18px; padding:16px; box-shadow:var(--shadow); margin-bottom:14px}
+  .muted{color:var(--sub); font-size:14px; text-align:center; padding:26px 10px; line-height:1.6}
+  .spin{text-align:center; padding:30px; color:var(--sub)}
+  .sec-title{font-weight:800; font-size:14px; color:var(--sub); margin:2px 2px 11px}
+  /* feed */
+  .feed-item{background:var(--card); border-radius:18px; overflow:hidden; box-shadow:var(--shadow); margin-bottom:16px}
+  .feed-item img{width:100%; display:block; background:#f3ece2; min-height:60px}
+  .feed-body{padding:12px 15px}
+  .feed-title{font-weight:800; font-size:16px}
+  .feed-time{color:var(--sub); font-size:12.5px; margin-top:3px}
+  .chip{display:inline-block; background:#fff0e0; color:var(--accent2); font-weight:700; font-size:12px; padding:3px 9px; border-radius:20px}
+  /* date nav */
+  .datenav{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px}
+  .datenav button{background:var(--card); border:none; width:42px; height:42px; border-radius:13px; font-size:20px; box-shadow:var(--shadow); cursor:pointer; color:var(--accent2)}
+  .datelabel{flex:1; text-align:center; font-weight:800; font-size:16px}
+  .datelabel small{display:block; color:var(--sub); font-weight:600; font-size:12px; margin-top:1px}
+  /* missions */
+  .m-row{display:flex; align-items:center; gap:10px; padding:13px 4px; border-bottom:1px solid var(--line)}
+  .m-row:last-child{border-bottom:none}
+  .m-title{flex:1; font-weight:700; font-size:15.5px}
+  .m-reward{color:var(--accent2); font-weight:800; font-size:14px; white-space:nowrap}
+  .del{background:#fbe7e7; color:#d8706b; border:none; width:34px; height:34px; border-radius:11px; font-size:16px; cursor:pointer; flex:none}
+  .addrow{display:flex; gap:9px; margin-top:4px}
+  input,textarea{font:inherit; border:2px solid var(--line); border-radius:13px; padding:12px 13px; background:#fffdfa; color:var(--ink); width:100%}
+  input:focus,textarea:focus{outline:none; border-color:var(--accent)}
+  #mReward{width:92px; flex:none; text-align:center}
+  .btn{background:var(--accent); color:#fff; font-weight:800; font-size:15px; border:none; border-radius:13px; padding:13px; cursor:pointer}
+  .btn:active{background:var(--accent2)} .btn.block{width:100%} .btn.ghost{background:#f3e7d6; color:var(--accent2)}
+  .btn.danger{background:#fbe7e7; color:#d8706b}
+  /* settings */
+  .srow{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 2px; border-bottom:1px solid var(--line)}
+  .srow:last-child{border-bottom:none}
+  .slabel{font-weight:700; font-size:15px} .slabel small{display:block; color:var(--sub); font-weight:500; font-size:12.5px; margin-top:2px}
+  .switch{position:relative; width:52px; height:30px; flex:none}
+  .switch input{display:none}
+  .slider{position:absolute; inset:0; background:#e3d6c4; border-radius:30px; transition:.2s; cursor:pointer}
+  .slider::before{content:""; position:absolute; width:24px; height:24px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; box-shadow:0 2px 5px rgba(0,0,0,.2)}
+  .switch input:checked + .slider{background:var(--good)}
+  .switch input:checked + .slider::before{transform:translateX(22px)}
+  .toast{position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(80px); background:#3d3229; color:#fff; padding:12px 20px; border-radius:30px; font-size:14px; font-weight:600; opacity:0; transition:.3s; z-index:60; box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+  /* pin gate */
+  #gate{position:fixed; inset:0; background:var(--bg); z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:30px}
+  #gate h2{margin:0; font-size:20px} #gate .pindots{font-size:30px; letter-spacing:8px; min-height:38px; color:var(--accent2)}
+  .keypad{display:grid; grid-template-columns:repeat(3,70px); gap:14px}
+  .key{width:70px; height:70px; border-radius:50%; border:none; background:var(--card); box-shadow:var(--shadow); font-size:24px; font-weight:700; color:var(--ink); cursor:pointer}
+  .key:active{background:#ffe9cf}
+</style>
+</head>
+<body>
+
+<div id="gate" style="display:none">
+  <div style="font-size:44px">🐹🔒</div>
+  <h2>부모 PIN을 입력하세요</h2>
+  <div class="pindots" id="pinDots"></div>
+  <div class="keypad">
+    <button class="key" onclick="pinPush('1')">1</button><button class="key" onclick="pinPush('2')">2</button><button class="key" onclick="pinPush('3')">3</button>
+    <button class="key" onclick="pinPush('4')">4</button><button class="key" onclick="pinPush('5')">5</button><button class="key" onclick="pinPush('6')">6</button>
+    <button class="key" onclick="pinPush('7')">7</button><button class="key" onclick="pinPush('8')">8</button><button class="key" onclick="pinPush('9')">9</button>
+    <button class="key" onclick="pinClear()">✕</button><button class="key" onclick="pinPush('0')">0</button><button class="key" onclick="pinBack()">⌫</button>
+  </div>
+  <div id="pinMsg" style="color:#d8706b; font-weight:600; min-height:20px"></div>
+</div>
+
+<header><h1>🐹 봄이네 허브</h1><p>봄이 소식 & 미션 관리</p></header>
+
+<div class="tabs">
+  <button class="tab on" id="tabFeed" onclick="showTab('feed')">📸 소식</button>
+  <button class="tab" id="tabMission" onclick="showTab('mission')">✅ 미션</button>
+  <button class="tab" id="tabSet" onclick="showTab('set')">⚙️ 설정</button>
+</div>
+
+<main>
+  <section class="panel on" id="pFeed">
+    <div style="text-align:center;margin-bottom:8px"><button class="btn ghost" style="padding:7px 16px;font-size:13px" onclick="loadFeed()">🔄 새로고침</button></div>
+    <div id="feedList"><div class="spin">불러오는 중…</div></div>
+  </section>
+
+  <section class="panel" id="pMission">
+    <div class="datenav">
+      <button onclick="shiftDate(-1)">‹</button>
+      <div class="datelabel" id="dateLabel">오늘<small></small></div>
+      <button onclick="shiftDate(1)">›</button>
+    </div>
+    <div class="card">
+      <div class="sec-title">➕ 이 날 미션 추가</div>
+      <input id="mTitle" placeholder="미션 내용 (예: 이 닦기)" maxlength="30">
+      <div class="addrow">
+        <input id="mReward" type="number" inputmode="numeric" placeholder="도토리" value="10">
+        <button class="btn" style="flex:1" onclick="addMission()">추가 🌰</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-title">📋 이 날의 미션</div>
+      <div id="missionList"><div class="spin">불러오는 중…</div></div>
+      <button class="btn ghost block" style="margin-top:12px" onclick="copyPrev()">📄 전날 미션 그대로 불러오기</button>
+    </div>
+  </section>
+
+  <section class="panel" id="pSet">
+    <div id="setBox"><div class="spin">불러오는 중…</div></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbzDj8vHp_QmHJbAQHz6ZiLV7KLJVNec9CjYX5-8Nw3QLkls89k5fDg4xFerBPrOHv8g/exec';
+const SECRET='bom2027';
+let SET={}; let selDate=todayStr();
+
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function imgUrl(u){ if(!u) return ''; const m=u.match(/\/d\/([^=/]+)/)||u.match(/[?&]id=([^&]+)/); return m?('https://lh3.googleusercontent.com/d/'+m[1]+'=w800'):u; }
+function fmtTime(t){ if(!t) return ''; const d=new Date(t); if(isNaN(d)) return ''; const now=new Date(); const same=d.toDateString()===now.toDateString(); const hm=d.toLocaleTimeString('ko-KR',{hour:'numeric',minute:'2-digit'}); return same?('오늘 '+hm):(d.toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})+' '+hm); }
+
+async function apiGet(qs){ const r=await fetch(API+'?'+qs,{method:'GET'}); return await r.json(); }
+async function apiPost(obj){ obj.secret=SECRET; const r=await fetch(API,{method:'POST',body:JSON.stringify(obj)}); return await r.json(); }
+
+function showTab(w){
+  ['feed','mission','set'].forEach(x=>{
+    document.getElementById('tab'+(x==='feed'?'Feed':x==='mission'?'Mission':'Set')).classList.toggle('on',x===w);
+    document.getElementById('p'+(x==='feed'?'Feed':x==='mission'?'Mission':'Set')).classList.toggle('on',x===w);
+  });
+  if(w==='feed') loadFeed(); if(w==='mission') loadMissions(); if(w==='set') renderSettings();
+}
+
+/* ---- feed ---- */
+async function loadFeed(){
+  const box=document.getElementById('feedList'); box.innerHTML='<div class="spin">불러오는 중…</div>';
+  try{ const res=await apiGet('action=feed'); const feed=res.feed||[];
+    if(!feed.length){ box.innerHTML='<div class="muted">아직 소식이 없어요.<br>봄이가 하원하면 여기에 사진이 떠요 🐹</div>'; return; }
+    box.innerHTML=feed.map(f=>{
+      if(f.type==='checkin'){ return `<div class="feed-item"><div class="feed-body"><div class="feed-title">🏠 봄이 하원했어요!</div><div class="feed-time">${fmtTime(f.time)} · 📸 사진은 Slack에서</div></div></div>`; }
+      if(f.type==='complete'){ return `<div class="feed-item"><div class="feed-body"><div class="feed-title">✅ 미션 완료! <span class="chip">+${f.extra||0}🌰</span></div><div style="margin-top:4px;font-weight:600">${esc(f.text||'')}</div><div class="feed-time">${fmtTime(f.time)}</div></div></div>`; }
+      return '';
+    }).join('');
+  }catch(e){ box.innerHTML='<div class="muted">불러오기 실패 😢<br>인터넷 확인 후 새로고침</div>'; }
+}
+
+/* ---- missions (by date) ---- */
+function dateText(s){ const [y,m,d]=s.split('-').map(Number); const dt=new Date(y,m-1,d); const wd=['일','월','화','수','목','금','토'][dt.getDay()];
+  const t=todayStr(); const diff=Math.round((dt-new Date(t.split('-')[0],t.split('-')[1]-1,t.split('-')[2]))/86400000);
+  let tag=''; if(diff===0)tag='오늘'; else if(diff===1)tag='내일'; else if(diff===-1)tag='어제';
+  return {big:(tag||`${m}월 ${d}일`), small:`${m}/${d} (${wd}) ${tag&&diff!==0?'· '+tag:''}`.trim()}; }
+function refreshDateLabel(){ const t=dateText(selDate); document.getElementById('dateLabel').innerHTML=t.big+'<small>'+t.small+'</small>'; }
+function shiftDate(n){ const [y,m,d]=selDate.split('-').map(Number); const dt=new Date(y,m-1,d); dt.setDate(dt.getDate()+n);
+  selDate=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0'); loadMissions(); }
+async function loadMissions(){
+  refreshDateLabel();
+  const box=document.getElementById('missionList'); box.innerHTML='<div class="spin">불러오는 중…</div>';
+  try{ const res=await apiGet('action=missions&date='+selDate); const ms=res.missions||[];
+    if(!ms.length){ box.innerHTML='<div class="muted">이 날은 미션이 없어요.<br>위에서 추가하거나, 전날 것을 불러오세요.</div>'; return; }
+    box.innerHTML=ms.map(m=>`<div class="m-row"><div class="m-title">${esc(m.title)}</div><div class="m-reward">+${m.reward||0}🌰</div><button class="del" onclick="delMission('${m.id}')">🗑️</button></div>`).join('');
+  }catch(e){ box.innerHTML='<div class="muted">불러오기 실패 😢 새로고침</div>'; }
+}
+async function addMission(){
+  const t=document.getElementById('mTitle').value.trim(); const r=parseInt(document.getElementById('mReward').value,10)||0;
+  if(!t){ toast('미션 내용을 적어주세요'); return; } toast('추가 중…');
+  try{ await apiPost({action:'addMission',title:t,reward:r,date:selDate}); document.getElementById('mTitle').value=''; toast('추가 완료! 🌰'); loadMissions(); }
+  catch(e){ toast('실패 😢'); }
+}
+async function delMission(id){ if(!confirm('이 미션을 삭제할까요?'))return; try{ await apiPost({action:'deleteMission',id:id}); toast('삭제됐어요'); loadMissions(); }catch(e){ toast('실패 😢'); } }
+async function copyPrev(){
+  const [y,m,d]=selDate.split('-').map(Number); const dt=new Date(y,m-1,d); dt.setDate(dt.getDate()-1);
+  const from=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+  toast('불러오는 중…');
+  try{ const res=await apiPost({action:'copyMissions',from:from,to:selDate}); toast((res.n||0)+'개 불러왔어요'); loadMissions(); }catch(e){ toast('실패 😢'); }
+}
+
+/* ---- settings ---- */
+async function renderSettings(){
+  const box=document.getElementById('setBox');
+  try{ const res=await apiGet('action=settings'); SET=res.settings||{}; }catch(e){ box.innerHTML='<div class="muted">설정 불러오기 실패 😢</div>'; return; }
+  box.innerHTML=`
+    <div class="card">
+      <div class="sec-title">🔔 알림 (Slack)</div>
+      <div class="srow"><div class="slabel">하원 알림<small>봄이가 하원 버튼 누르면 알림</small></div>
+        <label class="switch"><input type="checkbox" id="sNotiCk" ${SET.notifyCheckin?'checked':''}><span class="slider"></span></label></div>
+      <div class="srow"><div class="slabel">미션 완료 알림<small>봄이가 미션 완료하면 알림</small></div>
+        <label class="switch"><input type="checkbox" id="sNotiCp" ${SET.notifyComplete?'checked':''}><span class="slider"></span></label></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">💬 하원 인사 메시지</div>
+      <textarea id="sGreet" rows="2" placeholder="봄이가 하원 버튼 누르면 기기에 뜰 문구">${esc(SET.greeting||'')}</textarea>
+      <div style="color:var(--sub);font-size:12px;margin-top:6px">기기 연동 후 봄이 화면에 표시돼요.</div>
+    </div>
+    <div class="card">
+      <div class="sec-title">🎮 게임 원격 제어 <span style="color:var(--sub);font-weight:500">(기기 연동 후 적용)</span></div>
+      <div class="srow"><div class="slabel">입체(3D) 방<small>봄이 방을 3D로 보이게</small></div>
+        <label class="switch"><input type="checkbox" id="s3d" ${SET.room3d?'checked':''}><span class="slider"></span></label></div>
+      <div class="srow" style="border:none"><div class="slabel">진행 리셋<small>도토리·진화를 처음 상태로</small></div>
+        <button class="btn danger" style="padding:9px 14px;font-size:13px" onclick="resetGame()">리셋</button></div>
+    </div>
+    <div class="card">
+      <div class="sec-title">🔒 부모 PIN 잠금</div>
+      <div style="color:var(--sub);font-size:13px;margin-bottom:8px">${SET.hasPin?'현재 잠금 <b>켜짐</b>. 바꾸려면 새 PIN 입력, 끄려면 비우고 저장.':'비워두면 잠금 없음. 숫자 4자리를 넣으면 잠금이 켜져요.'}</div>
+      <input id="sPin" inputmode="numeric" maxlength="6" placeholder="${SET.hasPin?'새 PIN (안 바꾸려면 비워두세요)':'PIN 4자리'}">
+    </div>
+    <button class="btn block" onclick="saveAll()">💾 설정 저장</button>
+    <div style="height:14px"></div>`;
+}
+async function saveAll(){
+  const payload={
+    notifyCheckin:document.getElementById('sNotiCk').checked,
+    notifyComplete:document.getElementById('sNotiCp').checked,
+    greeting:document.getElementById('sGreet').value,
+    room3d:document.getElementById('s3d').checked
+  };
+  const pin=document.getElementById('sPin').value.trim();
+  if(pin!==''){ if(!/^\d{4,6}$/.test(pin)){ toast('PIN은 숫자 4~6자리'); return; } payload.pin=pin; }
+  else if(SET.hasPin===false){ payload.pin=''; }
+  // if hasPin true and field empty -> leave pin unchanged (don't send)
+  toast('저장 중…');
+  try{ const res=await apiPost({action:'saveSettings',settings:payload}); SET=res.settings||SET; toast('저장 완료! ✅'); renderSettings(); }
+  catch(e){ toast('실패 😢'); }
+}
+async function resetGame(){
+  if(!confirm('봄이의 도토리와 진화를 모두 초기화할까요? (되돌릴 수 없어요)'))return;
+  try{ await apiPost({action:'saveSettings',settings:{resetSeq:(SET.resetSeq||0)+1}}); toast('리셋 예약됨 (기기 연동 후 적용)'); }catch(e){ toast('실패 😢'); }
+}
+
+/* ---- pin gate ---- */
+let pinBuf='';
+function pinPush(n){ if(pinBuf.length>=6)return; pinBuf+=n; drawPin(); if(pinBuf.length>=4) tryPin(); }
+function pinBack(){ pinBuf=pinBuf.slice(0,-1); drawPin(); }
+function pinClear(){ pinBuf=''; drawPin(); }
+function drawPin(){ document.getElementById('pinDots').textContent='●'.repeat(pinBuf.length); }
+async function tryPin(){
+  const guess=pinBuf;
+  try{ const res=await apiPost({action:'verifyPin',pin:guess});
+    if(res.ok){ document.getElementById('gate').style.display='none'; }
+    else{ document.getElementById('pinMsg').textContent='PIN이 틀렸어요'; pinBuf=''; setTimeout(drawPin,300); }
+  }catch(e){ document.getElementById('pinMsg').textContent='확인 실패 — 인터넷 확인'; }
+}
+
+async function boot(){
+  try{ const res=await apiGet('action=settings'); SET=res.settings||{};
+    if(SET.hasPin){ document.getElementById('gate').style.display='flex'; }
+  }catch(e){}
+  loadFeed();
+  setInterval(()=>{ if(document.getElementById('pFeed').classList.contains('on')) loadFeed(); },30000);
+}
+boot();
+</script>
+</body>
+</html>
